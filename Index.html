@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d1b">
+  <title>NOVA AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="logo">N</div>
+    <div>
+      <h2>NOVA AI</h2>
+      <p>YOUR PERSONAL ASSISTANT</p>
+    </div>
+    <span class="status">● ONLINE</span>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <div class="orb">N</div>
+      <h1>Hello, I'm NOVA.</h1>
+      <p>Your personal AI assistant.<br>
+      How can I help you today?</p>
+    </section>
+
+    <section id="chat" class="chat">
+      <div class="message nova">
+        Hello! I'm ready to assist you.
+      </div>
+    </section>
+
+    <section class="controls">
+      <button id="mic" onclick="startListening()">🎙</button>
+      <input id="command" type="text"
+        placeholder="Give NOVA a command...">
+      <button id="send" onclick="sendCommand()">➤</button>
+    </section>
+
+    <p class="hint">Tap the microphone or type a command.</p>
+  </main>
+
+  <footer>
+    <span>POWERED BY NOVA</span>
+    <span>VERSION 1.0</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
