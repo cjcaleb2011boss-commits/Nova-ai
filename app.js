@@ -151,7 +151,8 @@ if (text.includes("what do you remember")) {
     return "The answer is " + answers[op];
   }
 
-  if (text.includes("what did i just say")) {
+  if (text.includes("what did i just say")) 
+  {
     if (conversation.length === 0) {
       return "This is the beginning of our conversation.";
     }
