@@ -5,6 +5,7 @@ const send = document.getElementById("send");
 const mic = document.getElementById("mic");
 
 const conversation = [];
+
 let userName = localStorage.getItem("novaUserName") || "";
 
 let savedMemory = JSON.parse(
@@ -31,9 +32,11 @@ function speak(text) {
 }
 
 function remember(text, reply) {
-  conversation.push({ user: text, assistant: reply });
+  conversation.push({
+    user: text,
+    assistant: reply
+  });
 
-  // Keep the latest 20 exchanges in memory.
   if (conversation.length > 20) {
     conversation.shift();
   }
@@ -43,51 +46,47 @@ function getReply(input) {
   const text = input.toLowerCase().trim();
 
   if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(text)) {
-    return "Hello! I'm NOVA. It's good to hear from you. What would you like to talk about?";
+    return "Hello! I'm NOVA. How can I help you today?";
   }
 
   if (text.startsWith("my name is ")) {
-  userName = input.substring(11).trim();
+    userName = input.substring(11).trim();
+    localStorage.setItem("novaUserName", userName);
 
-  localStorage.setItem("novaUserName", userName);
-
-  return "Nice to meet you, " + userName +
-    "! I'll remember your name even after you close the website.";
-}
-
-if (text.includes("what is my name")) {
-  return userName
-    ? "Your name is " + userName + "."
-    : "You haven't told me your name yet.";
-}
-
-if (text.startsWith("remember that ")) {
-  const fact = input.substring(14).trim();
-
-  if (!fact) return "What would you like me to remember?";
-
-  savedMemory.push(fact);
-  localStorage.setItem("novaMemory", JSON.stringify(savedMemory));
-
-  return "I'll remember that: " + fact;
-
-
-if (text.includes("what do you remember")) {
-  if (savedMemory.length === 0) {
-    return "I don't have any saved memories yet. Tell me something by saying: Remember that...";
+    return "Nice to meet you, " + userName +
+      "! I'll remember your name.";
   }
-
-  return "Here is what I remember:\n" +
-    savedMemory.map((item, index) =>
-      (index + 1) + ". " + item
-    ).join("\n");
-}
-
 
   if (text.includes("what is my name")) {
     return userName
       ? "Your name is " + userName + "."
       : "You haven't told me your name yet.";
+  }
+
+  if (text.startsWith("remember that ")) {
+    const fact = input.substring(14).trim();
+
+    if (!fact) return "What would you like me to remember?";
+
+    savedMemory.push(fact);
+
+    localStorage.setItem(
+      "novaMemory",
+      JSON.stringify(savedMemory)
+    );
+
+    return "I'll remember that: " + fact;
+  }
+
+  if (text.includes("what do you remember")) {
+    if (savedMemory.length === 0) {
+      return "I haven't saved any memories yet.";
+    }
+
+    return "Here is what I remember:\n" +
+      savedMemory.map((item, index) =>
+        (index + 1) + ". " + item
+      ).join("\n");
   }
 
   if (text.includes("your name")) {
@@ -103,7 +102,8 @@ if (text.includes("what do you remember")) {
   }
 
   if (text.includes("time")) {
-    return "The current time is " + new Date().toLocaleTimeString();
+    return "The current time is " +
+      new Date().toLocaleTimeString();
   }
 
   if (text.includes("date") || text.includes("what day")) {
@@ -115,17 +115,17 @@ if (text.includes("what do you remember")) {
   }
 
   if (text.includes("what can you do") || text.includes("help me")) {
-    return "I can chat, remember details during this session, tell you the time and date, solve basic maths, and open some websites.";
+    return "I can chat, remember information, tell you the time and date, solve basic maths and open websites.";
   }
 
   if (text.includes("open youtube")) {
     window.open("https://www.youtube.com", "_blank");
-    return "I'm opening YouTube in your browser.";
+    return "I'm opening YouTube.";
   }
 
   if (text.includes("open google")) {
     window.open("https://www.google.com", "_blank");
-    return "I'm opening Google in your browser.";
+    return "I'm opening Google.";
   }
 
   const calculation = text.match(
@@ -138,7 +138,7 @@ if (text.includes("what do you remember")) {
     const op = calculation[2];
 
     if (op === "/" && b === 0) {
-      return "Division by zero is not allowed.";
+      return "You cannot divide by zero.";
     }
 
     const answers = {
@@ -151,27 +151,29 @@ if (text.includes("what do you remember")) {
     return "The answer is " + answers[op];
   }
 
-  if (text.includes("what did i just say")) 
-  {
+  if (text.includes("what did i just say")) {
     if (conversation.length === 0) {
       return "This is the beginning of our conversation.";
     }
-    return "You said: " + conversation[conversation.length - 1].user;
+
+    return "You said: " +
+      conversation[conversation.length - 1].user;
   }
 
   if (text.includes("tell me something interesting")) {
-    return "Did you know? Honeybees communicate with one another using movements called the waggle dance.";
+    return "Honeybees communicate using movements called the waggle dance.";
   }
 
   if (text.includes("who are you")) {
-    return "I'm NOVA, a simple offline assistant that you're developing. My abilities will grow as we add more features.";
+    return "I'm NOVA, your personal assistant.";
   }
 
-  return "That's an interesting question. I don't know the answer yet, but I'm ready to learn more features. Try asking me another question!";
+  return "I'm still learning. Try asking me about the time, date, or a maths question!";
 }
 
 function sendCommand() {
   const input = command.value.trim();
+
   if (!input) return;
 
   addMessage(input, "user-message");
@@ -193,11 +195,15 @@ function startListening() {
     window.webkitSpeechRecognition;
 
   if (!SpeechRecognition) {
-    addMessage("Voice input is not supported in this browser.", "bot-message");
+    addMessage(
+      "Voice input is not supported in this browser.",
+      "bot-message"
+    );
     return;
   }
 
   const recognition = new SpeechRecognition();
+
   recognition.lang = "en-NG";
 
   recognition.onresult = (event) => {
@@ -206,7 +212,10 @@ function startListening() {
   };
 
   recognition.onerror = () => {
-    addMessage("I couldn't hear you. Please try again.", "bot-message");
+    addMessage(
+      "I couldn't hear you. Please try again.",
+      "bot-message"
+    );
   };
 
   recognition.start();
@@ -215,7 +224,10 @@ function startListening() {
 send.addEventListener("click", sendCommand);
 
 command.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") sendCommand();
+  if (event.key === "Enter") {
+    sendCommand();
+  }
 });
 
 mic.addEventListener("click", startListening);
+
