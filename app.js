@@ -230,6 +230,32 @@ const text = input
     return "I'm NOVA, your personal assistant.";
   }
 
+if (
+  text.includes("what were we talking about") ||
+  text.includes("what did we discuss") ||
+  text.includes("what did we talk about")
+) {
+  if (conversation.length === 0) {
+    return "We haven't discussed anything yet.";
+  }
+
+  const recent = conversation.slice(-5);
+
+  return "Here is what we discussed recently: " +
+    recent.map(item => item.user).join("; ");
+}
+
+if (
+  text.includes("repeat your last answer") ||
+  text.includes("what was your last answer")
+) {
+  if (conversation.length === 0) {
+    return "I haven't answered anything yet.";
+  }
+
+  return conversation[conversation.length - 1].assistant;
+}
+
   return "I'm still learning. Try asking me about the time, date, or a maths question!";
 }
 
