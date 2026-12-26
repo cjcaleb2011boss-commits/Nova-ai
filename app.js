@@ -88,7 +88,28 @@ function getReply(input) {
         (index + 1) + ". " + item
       ).join("\n");
   }
+if (
+  text.includes("who am i") ||
+  text.includes("tell me about myself") ||
+  text.includes("what do you know about me")
+) {
+  let details = [];
 
+  if (userName) {
+    details.push("Your name is " + userName + ".");
+  }
+
+  if (savedMemory.length > 0) {
+    details.push("Here is what I remember about you: " +
+      savedMemory.join(", "));
+  }
+
+  if (details.length === 0) {
+    return "I don't know much about you yet. Tell me something to remember!";
+  }
+
+  return details.join(" ");
+}
   if (text.includes("your name")) {
     return "I'm NOVA, your personal assistant.";
   }
