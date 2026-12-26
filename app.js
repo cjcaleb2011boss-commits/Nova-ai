@@ -43,7 +43,12 @@ function remember(text, reply) {
 }
 
 function getReply(input) {
-  const text = input.toLowerCase().trim();
+  const text = input
+  .toLowerCase()
+  .trim()
+  .replace(/[’']/g, "")
+  .replace(/[!?.,]/g, "")
+  .replace(/\s+/g, " ");
 
   if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(text)) {
     return "Hello! I'm NOVA. How can I help you today?";
