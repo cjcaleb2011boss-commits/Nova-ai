@@ -197,7 +197,8 @@ if (
   return "I'm still learning. Try asking me about the time, date, or a maths question!";
 }
 
-function sendCommand() {
+
+async function sendCommand() {
   const input = command.value.trim();
 
   if (!input) return;
@@ -205,7 +206,39 @@ function sendCommand() {
   addMessage(input, "user-message");
   command.value = "";
 
-  const reply = getReply(input);
+  let reply = getReply(input);
+
+  if (reply.startsWith("I'm still learning.")) {
+    try {
+      const response = await fetch(
+        "/.netlify/functions/nova",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: input
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok && data.reply) {
+        reply = data.reply;
+      }
+    } catch (error) {
+      reply = "I couldn't connect to my server. Please try again.";
+    }
+  }
+
+  remember(input, reply);
+
+  addMessage(reply, "bot-message");
+  speak(reply);
+}
+
 
   remember(input, reply);
 
