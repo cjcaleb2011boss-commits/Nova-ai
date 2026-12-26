@@ -48,12 +48,19 @@ function remember(text, reply) {
 
 // NOVA RESPONSE SYSTEM
 function getReply(input) {
-  const text = input
-    .toLowerCase()
-    .trim()
-    .replace(/[’']/g, "")
-    .replace(/[!?.,]/g, "")
-    .replace(/\s+/g, " ");
+  
+const text = input
+  .toLowerCase()
+  .trim()
+  .replace(/[’']/g, "")
+  .replace(/[!?.,]/g, "")
+  .replace(/\s+/g, " ")
+  .replace(/\bwetin you remember\b/g, "what do you remember")
+  .replace(/\bwetin you know about me\b/g, "what do you know about me")
+  .replace(/\bwats\b/g, "what is")
+  .replace(/\bhow far\b/g, "how are you")
+  .replace(/\bwho be you\b/g, "who are you");
+  
 
   if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(text)) {
     return "Hello! I'm NOVA. How can I help you today?";
@@ -68,6 +75,7 @@ function getReply(input) {
       "! I'll remember your name.";
   }
 
+  
   if (
     text.includes("what is my name") ||
     text.includes("whats my name") ||
