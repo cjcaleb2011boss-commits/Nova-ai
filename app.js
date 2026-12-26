@@ -217,4 +217,4 @@ command.addEventListener("keydown", (event) => {
   if (event.key === "Enter") sendCommand();
 });
 
-mic.
+mic.addEventListener("click", startListening);
