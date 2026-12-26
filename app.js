@@ -12,6 +12,7 @@ let savedMemory = JSON.parse(
   localStorage.getItem("novaMemory") || "[]"
 );
 
+// DISPLAY MESSAGES
 function addMessage(text, sender) {
   const message = document.createElement("div");
   message.className = sender;
@@ -20,6 +21,7 @@ function addMessage(text, sender) {
   chat.scrollTop = chat.scrollHeight;
 }
 
+// VOICE RESPONSE
 function speak(text) {
   if (!("speechSynthesis" in window)) return;
 
@@ -28,9 +30,11 @@ function speak(text) {
   const voice = new SpeechSynthesisUtterance(text);
   voice.lang = "en-NG";
   voice.rate = 1;
+
   speechSynthesis.speak(voice);
 }
 
+// SAVE CONVERSATION
 function remember(text, reply) {
   conversation.push({
     user: text,
@@ -42,13 +46,14 @@ function remember(text, reply) {
   }
 }
 
+// NOVA RESPONSE SYSTEM
 function getReply(input) {
   const text = input
-  .toLowerCase()
-  .trim()
-  .replace(/[’']/g, "")
-  .replace(/[!?.,]/g, "")
-  .replace(/\s+/g, " ");
+    .toLowerCase()
+    .trim()
+    .replace(/[’']/g, "")
+    .replace(/[!?.,]/g, "")
+    .replace(/\s+/g, " ");
 
   if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(text)) {
     return "Hello! I'm NOVA. How can I help you today?";
@@ -56,13 +61,19 @@ function getReply(input) {
 
   if (text.startsWith("my name is ")) {
     userName = input.substring(11).trim();
+
     localStorage.setItem("novaUserName", userName);
 
     return "Nice to meet you, " + userName +
       "! I'll remember your name.";
   }
 
-  if (text.includes("what is my name")) {
+  if (
+    text.includes("what is my name") ||
+    text.includes("whats my name") ||
+    text.includes("who am i") ||
+    text.includes("wats my name")
+  ) {
     return userName
       ? "Your name is " + userName + "."
       : "You haven't told me your name yet.";
@@ -71,7 +82,9 @@ function getReply(input) {
   if (text.startsWith("remember that ")) {
     const fact = input.substring(14).trim();
 
-    if (!fact) return "What would you like me to remember?";
+    if (!fact) {
+      return "What would you like me to remember?";
+    }
 
     savedMemory.push(fact);
 
@@ -83,7 +96,10 @@ function getReply(input) {
     return "I'll remember that: " + fact;
   }
 
-  if (text.includes("what do you remember")) {
+  if (
+    text.includes("what do you remember") ||
+    text.includes("what do you know about me")
+  ) {
     if (savedMemory.length === 0) {
       return "I haven't saved any memories yet.";
     }
@@ -93,28 +109,31 @@ function getReply(input) {
         (index + 1) + ". " + item
       ).join("\n");
   }
-if (
-  text.includes("who am i") ||
-  text.includes("tell me about myself") ||
-  text.includes("what do you know about me")
-) {
-  let details = [];
 
-  if (userName) {
-    details.push("Your name is " + userName + ".");
+  if (
+    text.includes("tell me about myself") ||
+    text.includes("who am i")
+  ) {
+    let details = [];
+
+    if (userName) {
+      details.push("Your name is " + userName + ".");
+    }
+
+    if (savedMemory.length > 0) {
+      details.push(
+        "Here is what I remember about you: " +
+        savedMemory.join(", ")
+      );
+    }
+
+    if (details.length === 0) {
+      return "I don't know much about you yet.";
+    }
+
+    return details.join(" ");
   }
 
-  if (savedMemory.length > 0) {
-    details.push("Here is what I remember about you: " +
-      savedMemory.join(", "));
-  }
-
-  if (details.length === 0) {
-    return "I don't know much about you yet. Tell me something to remember!";
-  }
-
-  return details.join(" ");
-}
   if (text.includes("your name")) {
     return "I'm NOVA, your personal assistant.";
   }
@@ -123,7 +142,10 @@ if (
     return "You are the creator of this NOVA assistant project!";
   }
 
-  if (text.includes("how are you")) {
+  if (
+    text.includes("how are you") ||
+    text.includes("how r u")
+  ) {
     return "I'm working well and ready to help you!";
   }
 
@@ -132,7 +154,10 @@ if (
       new Date().toLocaleTimeString();
   }
 
-  if (text.includes("date") || text.includes("what day")) {
+  if (
+    text.includes("date") ||
+    text.includes("what day")
+  ) {
     return "Today is " + new Date().toDateString();
   }
 
@@ -140,7 +165,10 @@ if (
     return "You're welcome! What else can I help you with?";
   }
 
-  if (text.includes("what can you do") || text.includes("help me")) {
+  if (
+    text.includes("what can you do") ||
+    text.includes("help me")
+  ) {
     return "I can chat, remember information, tell you the time and date, solve basic maths and open websites.";
   }
 
@@ -197,7 +225,7 @@ if (
   return "I'm still learning. Try asking me about the time, date, or a maths question!";
 }
 
-
+// SEND MESSAGE TO NOVA BACKEND
 async function sendCommand() {
   const input = command.value.trim();
 
@@ -227,7 +255,10 @@ async function sendCommand() {
 
       if (response.ok && data.reply) {
         reply = data.reply;
+      } else {
+        reply = "My server could not process that message.";
       }
+
     } catch (error) {
       reply = "I couldn't connect to my server. Please try again.";
     }
@@ -239,15 +270,7 @@ async function sendCommand() {
   speak(reply);
 }
 
-
-  remember(input, reply);
-
-  setTimeout(() => {
-    addMessage(reply, "bot-message");
-    speak(reply);
-  }, 300);
-}
-
+// VOICE INPUT
 function startListening() {
   const SpeechRecognition =
     window.SpeechRecognition ||
@@ -280,6 +303,7 @@ function startListening() {
   recognition.start();
 }
 
+// BUTTON CONNECTIONS
 send.addEventListener("click", sendCommand);
 
 command.addEventListener("keydown", (event) => {
@@ -289,4 +313,3 @@ command.addEventListener("keydown", (event) => {
 });
 
 mic.addEventListener("click", startListening);
-
