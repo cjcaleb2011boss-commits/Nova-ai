@@ -51,8 +51,7 @@ localStorage.setItem(
   "novaConversation",
   JSON.stringify(conversation)
 );
-  }
-}
+  
 
 // NOVA RESPONSE SYSTEM
 function getReply(input) {
