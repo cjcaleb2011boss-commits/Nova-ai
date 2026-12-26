@@ -39,18 +39,18 @@ function speak(text) {
 // SAVE CONVERSATION
 function remember(text, reply) {
   conversation.push({
-  user: text,
-  assistant: reply
-});
+    user: text,
+    assistant: reply
+  });
 
-if (conversation.length > 50) {
-  conversation.shift();
-}
+  if (conversation.length > 50) {
+    conversation.shift();
+  }
 
-localStorage.setItem(
-  "novaConversation",
-  JSON.stringify(conversation)
-);
+  localStorage.setItem(
+    "novaConversation",
+    JSON.stringify(conversation)
+  );
 }
 
 // NOVA RESPONSE SYSTEM
