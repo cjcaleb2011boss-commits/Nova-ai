@@ -4,7 +4,9 @@ const chat = document.getElementById("chat");
 const send = document.getElementById("send");
 const mic = document.getElementById("mic");
 
-const conversation = [];
+const conversation = JSON.parse(
+  localStorage.getItem("novaConversation") || "[]"
+);
 
 let userName = localStorage.getItem("novaUserName") || "";
 
